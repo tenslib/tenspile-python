@@ -1,0 +1,40 @@
+# The Python package: built by maturin from the Rust crate in this directory (Cargo.toml) and the Python code in
+# python/tenspile/. `make develop` builds it into the virtual environment .venv; `maturin build --release` makes a
+# wheel. The wheels are abi3: one wheel serves every CPython from 3.10 on.
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "tenspile"
+dynamic = ["version"]
+description = "Make GGUF model files from Python, choosing the number format of every tensor."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Nick Reynolds (goldnode)" }]
+license = "MIT OR Apache-2.0"
+# THIRD-PARTY-LICENSES.txt: the notices of the Rust crates compiled into the wheels (tools/third_party.py).
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-LICENSES.txt"]
+dependencies = ["numpy>=1.23", "tensformats>=0.1"]
+keywords = ["gguf", "quantization", "llm", "safetensors", "converter"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://tenspile.org"
+Repository = "https://github.com/tenslib/tenspile-python"
+Changelog = "https://github.com/tenslib/tenspile-python/blob/main/CHANGELOG.md"
+"goldnode's models" = "https://huggingface.co/goldnode"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.maturin]
+python-source = "python"
+module-name = "tenspile._native"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
