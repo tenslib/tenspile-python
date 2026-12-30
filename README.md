@@ -39,6 +39,9 @@ planned = tenspile.plan(model, choose)
 print(sum(t.nbytes for t in planned) / 1e9, "GB")
 ```
 
+For real mixes, see the [examples](https://github.com/tenslib/tenspile-python/tree/main/examples). They're for Gemma 4 and
+Nemotron models, and one of them runs in your browser with Google Colab.
+
 ## Changing the model as it's saved
 
 `change` is a function that gets each tensor just before it's written, and returns its new values. This merges two models:
