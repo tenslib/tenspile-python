@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import struct
 import subprocess
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import pytest
 import tensformats
 
 import tenspile
+from conftest import write_imatrix
 
 EMBED, V0, Q0 = (f"model.{n}.weight" for n in ("embed_tokens", "layers.0.self_attn.v_proj", "layers.0.self_attn.q_proj"))
 
@@ -134,13 +136,36 @@ def test_a_change_that_fails_leaves_no_file(folder: Path, tmp_path: Path):
 
 
 def test_metadata(folder: Path, tmp_path: Path):
-    keys = {"general.name": "Mine", "general.base_model.count": 1, "general.tags": ["a", "b"]}
+    keys = {
+        "general.name": "Mine", "general.base_model.count": 1, "general.tags": ["a", "b"],
+        "general.sampling.temp": 1.0, "general.sampling.top_p": 0.95,
+    }
     made = tensformats.open(tenspile.save(folder, tmp_path / "a.gguf", "F16", metadata=keys))
-    assert {k: made.metadata[k] for k in keys} == keys
+    assert {k: made.metadata[k] for k in keys} == keys | {"general.sampling.top_p": pytest.approx(0.95)}
+    # A number given with decimals is stored as one (GGUF's type 6, float32), a whole one too.
+    header = (tmp_path / "a.gguf").read_bytes()
+    assert b"general.sampling.temp" + struct.pack("<If", 6, 1) in header
     with pytest.raises(tenspile.TenspileError, match="descriptive"):
         tenspile.save(folder, tmp_path / "b.gguf", "F16", metadata={"general.architecture": "x"})
     with pytest.raises(TypeError, match="general.name"):
         tenspile.save(folder, tmp_path / "b.gguf", "F16", metadata={"general.name": object()})
+
+
+def test_an_importance_matrix(folder: Path, tmp_path: Path):
+    """A matrix changes the tensors it covers and no others; its directions, if it has them, those of its directions."""
+    plain = write_imatrix(tmp_path / "plain.imatrix.gguf", directions=False)
+    directed = write_imatrix(tmp_path / "directed.imatrix.gguf", directions=True)
+    for name in ("IQ4_NL", "Q2_0"):
+        files = [
+            tensformats.open(tenspile.save(folder, tmp_path / f"{name}-{i}.gguf", name, imatrix=matrix))
+            for i, matrix in enumerate((None, plain, directed))
+        ]
+
+        def differ(a, b):
+            return {t.name for t in a if not np.array_equal(t.data, b[t.name].data)}
+
+        assert differ(files[0], files[1]) == {"blk.0.attn_q.weight", "blk.0.ffn_up.weight"}
+        assert differ(files[1], files[2]) == {"blk.0.attn_q.weight"}
 
 
 def test_file_type(folder: Path, tmp_path: Path):

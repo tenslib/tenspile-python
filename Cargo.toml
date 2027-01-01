@@ -1,6 +1,6 @@
 [package]
 name = "tenspile-python"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99"
 description = "tenspile for Python: GGUF files made from a model's tensors, each in the format you choose."
@@ -13,7 +13,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 # The converter, the recipes and the importance matrix files (its convert module).
-tenslib = { version = "0.6.3" }
+tenslib = { version = "0.6.7" }
 # Mapped files, for new values too many to hold in memory.
 tensmem = { version = "0.12.0" }
 pyo3 = { version = "0.30", features = ["abi3-py310"] }

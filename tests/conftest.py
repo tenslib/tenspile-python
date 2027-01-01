@@ -56,6 +56,33 @@ def write_model(root: Path, seed: int) -> dict[str, np.ndarray]:
     return weights
 
 
+def write_imatrix(path: Path, directions: bool) -> Path:
+    """An importance matrix for the first block's queries and ``up`` matrix of ``write_model``'s Llama, as llama-imatrix
+    writes one; with ``directions``, also how the queries' inputs move together (two directions a column)."""
+    importance = np.linspace(0.5, 4.5, WIDTH, dtype="<f4")
+    tensors = []
+    for name, scale in (("attn_q", 1), ("ffn_up", 2)):
+        tensors.append((f"blk.0.{name}.weight.in_sum2", (WIDTH, 1), 0, (importance * scale).tobytes()))
+        tensors.append((f"blk.0.{name}.weight.counts", (1, 1), 0, struct.pack("<f", 1)))
+    if directions:
+        columns = np.tile(np.array([0.25, 0.75, 0.25], "<f2"), (WIDTH, 1))
+        columns[::2, 1] *= -1
+        tensors.append(("blk.0.attn_q.weight.in_directions", (3, WIDTH), 1, columns.tobytes()))
+
+    def text(s: str) -> bytes:
+        return struct.pack("<Q", len(s)) + s.encode()
+
+    header = b"GGUF" + struct.pack("<IQQ", 3, len(tensors), 3)
+    header += text("imatrix.datasets") + struct.pack("<IIQ", 9, 8, 1) + text("a text")
+    header += text("imatrix.chunk_count") + struct.pack("<II", 4, 1) + text("imatrix.chunk_size") + struct.pack("<II", 4, 512)
+    body = b""
+    for name, shape, kind, data in tensors:
+        header += text(name) + struct.pack("<IQQIQ", 2, *shape, kind, len(body))
+        body += data + b"\0" * (-len(data) % 32)
+    path.write_bytes(header + b"\0" * (-len(header) % 32) + body)
+    return path
+
+
 @pytest.fixture
 def folder(tmp_path: Path) -> Path:
     write_model(tmp_path / "model-a", 0)

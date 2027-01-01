@@ -109,7 +109,7 @@ The first line that matches a tensor is used, and `@ 0-1` means only blocks 0 an
 
 ## Licence
 
-Copyright (c) 2026 Nick Reynolds (goldnode) and contributors.
+Copyright (c) 2026-2027 Nick Reynolds (goldnode) and contributors.
 
 MIT or Apache-2.0, whichever you prefer: [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE). The wheels also hold the licences of the Rust
 libraries inside them (THIRD-PARTY-LICENSES.txt).

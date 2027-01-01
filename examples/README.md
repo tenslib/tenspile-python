@@ -14,6 +14,7 @@ python gemma-4-E2B-it-mix-Q4_K_M.py
 | [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) | [Q3_K_M](gemma-4-12B-it-mix-Q3_K_M.py), [Q4_K_M](gemma-4-12B-it-mix-Q4_K_M.py) | 24 GB |
 | [google/gemma-4-26B-A4B-it](https://huggingface.co/google/gemma-4-26B-A4B-it) | [IQ3_XXS](gemma-4-26B-A4B-it-mix-IQ3_XXS.py), [IQ4_XS](gemma-4-26B-A4B-it-mix-IQ4_XS.py), [Q4_K_M](gemma-4-26B-A4B-it-mix-Q4_K_M.py) | 52 GB |
 | [nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16) | [Q4_K_S](Nemotron-3.5-Bolt-E2B-mix-Q4_K_S.py), [Q4_K_M](Nemotron-3.5-Bolt-E2B-mix-Q4_K_M.py) | 10 GB |
+| [nvidia/Nemotron-Labs-Cascade-3-30B-A3B](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B) | [Q3_K_M](Nemotron-Labs-Cascade-3-30B-A3B-mix-Q3_K_M.py), [IQ4_XS](Nemotron-Labs-Cascade-3-30B-A3B-mix-IQ4_XS.py) | 63 GB |
 
 You don't need a GPU or a Hugging Face account. You do need room on your disk for the original and the new file.
 
