@@ -39,6 +39,8 @@ planned = tenspile.plan(model, choose)
 print(sum(t.nbytes for t in planned) / 1e9, "GB")
 ```
 
+[Make your own GGUF](https://github.com/tenslib/tenspile-python/blob/main/docs/make-your-own-gguf.md) goes through it step by step, from looking inside a model to measuring how good your file is.
+
 For real mixes, see the [examples](https://github.com/tenslib/tenspile-python/tree/main/examples). They're for Gemma 4 and
 Nemotron models, and one of them runs in your browser with Google Colab.
 
